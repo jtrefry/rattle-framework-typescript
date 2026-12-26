@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: MIT
+
+//! Prints the browser's side of an API.
+
+#![dialect(Rust)]
+#![never_panics]
+
+use axum::json::{FromJson, Schema, ToJson};
+use axum::{routes, Json, Path};
+
+#[derive(FromJson, ToJson, Schema)]
+struct Note {
+    /// What to remember.
+    text: String,
+    done: bool,
+}
+
+fn save(Path(id): Path<u32>, Json(note): Json<Note>) -> Json<Note> {
+    // A real app checks who is calling, and keeps the note.
+    axum::log(&format!("note {id} saved"));
+    Json(note)
+}
+
+struct App;
+
+routes! { App {
+    /// Save a note
+    PUT "/api/notes/{id}" public => save,
+} }
+
+fn main() {
+    axum::print(&typescript::typescript(&axum::api::<App>()));
+}

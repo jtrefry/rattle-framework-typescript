@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: MIT
+
+//! A TypeScript client, made from a service's own routes and types.
+//!
+//! [`typescript`] writes it. The compiler checks each call in the browser's
+//! code, and the browser checks each answer.
+//!
+//! The whole library is proved not to panic.
+
+#![dialect(Rust)]
+#![never_panics]
+
+mod typescript;
+
+pub use typescript::typescript;
