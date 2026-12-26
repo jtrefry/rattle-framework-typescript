@@ -21,6 +21,9 @@ const CLIENT: &str = include_str!("client.ts");
 /// const notes = await api("GET /lists/{list}/notes", undefined, {path: {list: 3}, query: {after: "b"}});
 /// ```
 ///
+/// A route that takes files, as with `rattle-upload`, is called with a
+/// `FormData`, which can hold both files and text.
+///
 /// A route that opens a WebSocket, as with `rattle-websocket`, gets `connect`,
 /// whose messages are typed and checked the same way.
 ///
@@ -50,9 +53,9 @@ pub fn typescript(service: &Api) -> String {
     let called: Vec<&Operation> = service
         .operations()
         .iter()
-        .filter(|operation| operation.body.is_some() || operation.answer.is_some())
+        .filter(|operation| operation.body.is_some() || operation.answer.is_some() || operation.files)
         .collect();
-    out.push_str("\n/** Every route that takes or answers JSON. */\nexport interface Routes {\n");
+    out.push_str("\n/** Every route that takes JSON or files, or answers with JSON. */\nexport interface Routes {\n");
     for operation in &called {
         if !operation.summary.is_empty() {
             out.push_str(&format!("  /** {} */\n", plain(&operation.summary)));
@@ -63,7 +66,7 @@ pub fn typescript(service: &Api) -> String {
             operation.method,
             operation.path,
             address(operation),
-            side(&operation.body),
+            if operation.files { "FormData".to_string() } else { side(&operation.body) },
             side(&operation.answer)
         ));
     }
@@ -273,6 +276,27 @@ mod tests {
         }
     }
 
+    /// Says of a route what `Upload` of `rattle-upload` does.
+    struct Files;
+
+    impl<S> FromRequest<S> for Files {
+        fn from_request(_call: &mut Call, _state: &S) -> Result<Files, axum::http::Response> {
+            Ok(Files)
+        }
+
+        fn describe(operation: &mut Operation, _types: &mut json::Types) {
+            operation.files = true;
+        }
+    }
+
+    fn photo(Path(id): Path<u32>, _files: Files) -> Json<u32> {
+        Json(id)
+    }
+
+    fn attach(_files: Files) -> &'static str {
+        "done"
+    }
+
     fn live(_socket: Socket<ToServer, ToBrowser>) -> &'static str {
         "live"
     }
@@ -299,6 +323,8 @@ mod tests {
         PUT "/me/username" public => rename,
         GET "/" public => page,
         GET "/dens/{den}/snakes" public => search,
+        PUT "/snakes/{id}/photo" public => photo,
+        POST "/files" public => attach,
         /// The room
         GET "/live" public => live,
     } }
@@ -326,6 +352,8 @@ mod tests {
             "  /** Take a * / name */\n  \"PUT /me/username\": { body: NewName; answer: Account };\n",
             r#"  "PUT /me/username": {"$ref":"Account"},"#,
             "  \"GET /dens/{den}/snakes\": { path: { den: number }; query: { name: string; level?: number | undefined; with?: Array<string> | undefined }; body: undefined; answer: Array<string> };\n",
+            "  \"PUT /snakes/{id}/photo\": { path: { id: number }; body: FormData; answer: number };\n",
+            "  \"POST /files\": { body: FormData; answer: undefined };\n",
             r#""description":{"anyOf":[{"type":"string"},{"type":"null"}]}"#,
             "export async function api<",
         ] {

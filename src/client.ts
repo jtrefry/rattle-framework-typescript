@@ -111,6 +111,7 @@ function address(pattern: string, path: Record<string, unknown> = {}, query: Rec
 
 /**
  * Call a route, such as `api("PUT /me/username", {username: "ada"})`.
+ * A route that takes files needs a `FormData`, such as `new FormData(form)`.
  * Resolves to its checked answer, or throws an `ApiError` with the server's
  * own message.
  */
@@ -119,7 +120,10 @@ export async function api<R extends keyof Routes>(route: R, ...[body, given]: Re
   const options: { path?: Record<string, unknown>; query?: Record<string, unknown>; headers?: Record<string, string>; signal?: AbortSignal } = given ?? {};
   const path = address(pattern, options.path, options.query);
   const init: RequestInit = { method, headers: { ...options.headers } };
-  if (body !== undefined) {
+  if (body instanceof FormData) {
+    // The browser adds the Content-Type, with the boundary that it chose.
+    init.body = body;
+  } else if (body !== undefined) {
     init.headers = { ...options.headers, "Content-Type": "application/json" };
     init.body = JSON.stringify(body);
   }
