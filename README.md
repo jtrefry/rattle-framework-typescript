@@ -78,6 +78,8 @@ const note = await api("PUT /api/notes/{id}", {text: "milk", done: false}, {path
 - **A refusal is an `ApiError`**, with the status and the server's own words. The status is `0` if the server did not answer.
 - **`connect` opens a WebSocket** whose messages are typed and checked the same way, for a route that uses [rattle-websocket](https://github.com/jtrefry/rattle-websocket).
 
+A comment on a field or a route comes along. For a comment on a type, write it below the `derive`.
+
 The file needs no other package, and passes the strictest settings of TypeScript.
 
 ## Use it in your app
