@@ -6,7 +6,7 @@ rattle_library(
     name = "typescript",
     const_eval = True,
     test_deps = [
-        "@rattle_axum//:axum",
+        "@rattle_framework_axum//:axum",
     ],
     # A test that fails has to panic. The library itself may not.
     unproved_tests = [
@@ -14,7 +14,7 @@ rattle_library(
     ],
     deps = [
         "@rattle//library/std",
-        "@rattle_axum//core:axum_core",
+        "@rattle_framework_axum//core:axum_core",
     ],
 )
 
@@ -36,7 +36,7 @@ rattle_binary(
     deps = [
         ":typescript",
         "@rattle//library/std",
-        "@rattle_axum//:axum",
-        "@rattle_json//:json",
+        "@rattle_framework_axum//:axum",
+        "@rattle_framework_json//:json",
     ],
 )
