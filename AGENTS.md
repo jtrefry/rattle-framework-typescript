@@ -2,7 +2,9 @@
 
 - **Before you change anything, read the [framework goals](https://github.com/jtrefry/rattle-framework/blob/main/docs/goals.md) and [how the libraries fit together](https://github.com/jtrefry/rattle-framework/blob/main/docs/dependencies.md).** If a change works against them, stop and raise it.
 - Follow the [rules for every library](https://github.com/jtrefry/rattle-framework/blob/main/AGENTS.md).
-- This library is planned. Its place in the order of work, and its design, are in [the plan](https://github.com/jtrefry/rattle-framework/blob/main/docs/plan.md).
 - Its one job: a typed browser client from the list of routes. Anything else belongs in another library.
-- It may be built on `axum-core`, and nothing else.
-- When the first code lands, update `README.md`, and [the features](https://github.com/jtrefry/rattle-framework/blob/main/docs/features.md) in `rattle-framework`.
+- It may be built on `axum-core`, and nothing else. Only the example and the tests may use `axum`.
+- `src/client.ts` is the part that is the same for every app. Test it with `scripts/test_client.sh`, which needs Node.
+- Nothing from a route or a comment may break out of the TypeScript it is written into. Every new thing that is printed needs a test that tries.
+- `README.md` shows `examples/notes.rt`. CI fails if they differ.
+- A change is done when `bazel test //...` passes on Linux.
