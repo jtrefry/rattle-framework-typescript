@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/brand/banner.jpg" width="100%" alt="rattle-typescript: Your routes, in the browser. Typed from end to end. The picture is of Glacierborn, a blue rattlesnake in an ice cave.">
+</p>
+
 <h1 align="center">rattle-typescript</h1>
 
 <p align="center">
@@ -81,5 +85,7 @@ This comes from a trial of the design, where it was built and proved never to pa
 This library is one of many small ones, each with one job, so that an app carries only what it uses. It will be built on `axum-core`. [rattle-framework](https://github.com/jtrefry/rattle-framework) has [the goals](https://github.com/jtrefry/rattle-framework/blob/main/docs/goals.md), and [how the libraries fit together](https://github.com/jtrefry/rattle-framework/blob/main/docs/dependencies.md).
 
 To work on this library, start with [AGENTS.md](AGENTS.md).
+
+The snake at the top is Glacierborn. It was drawn with the tools of [Rattle Trail](https://github.com/jtrefry/rattle-trail), and is not in the game yet.
 
 MIT License. See [LICENSE](LICENSE). An independent project, not affiliated with Anthropic.
