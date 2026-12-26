@@ -1,15 +1,15 @@
 <p align="center">
-  <img src="docs/brand/banner.jpg" width="100%" alt="rattle-typescript: Call your server from TypeScript. The compiler checks every call. The picture is of Glacierborn, a blue rattlesnake in an ice cave.">
+  <img src="docs/brand/banner.jpg" width="100%" alt="rattle-framework-typescript: Call your server from TypeScript. The compiler checks every call. The picture is of Glacierborn, a blue rattlesnake in an ice cave.">
 </p>
 
-<h1 align="center">rattle-typescript</h1>
+<h1 align="center">rattle-framework-typescript</h1>
 
 <p align="center">
   <b>Generates a TypeScript client from the routes of your <a href="https://github.com/anthropics/rattle">Rattle</a> server.</b>
 </p>
 
 <p align="center">
-  <a href="https://github.com/jtrefry/rattle-typescript/actions/workflows/test.yml"><img src="https://github.com/jtrefry/rattle-typescript/actions/workflows/test.yml/badge.svg?branch=main" alt="Tests"></a>
+  <a href="https://github.com/jtrefry/rattle-framework-typescript/actions/workflows/test.yml"><img src="https://github.com/jtrefry/rattle-framework-typescript/actions/workflows/test.yml/badge.svg?branch=main" alt="Tests"></a>
   <img src="https://img.shields.io/badge/never_panics-proved-12a071" alt="Never panics: proved">
   <img src="https://img.shields.io/badge/status-research_preview-orange" alt="Status: research preview">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
@@ -23,7 +23,7 @@
 
 This library reads your app's routes and writes a TypeScript file. The file contains your data types and one function for each route, so your browser code can call the server like any other function.
 
-**Building an app?** Start with a framework: [rattle-web](https://github.com/jtrefry/rattle-web) for websites, or [rattle-tiny-api](https://github.com/jtrefry/rattle-tiny-api) for JSON APIs. You can add this library to either one.
+**Building an app?** Start with a framework: [rattle-framework-web](https://github.com/jtrefry/rattle-framework-web) for websites, or [rattle-framework-api](https://github.com/jtrefry/rattle-framework-api) for JSON APIs. You can add this library to either one.
 
 ## Why it is built this way
 
@@ -80,8 +80,8 @@ Save the output as `api.ts` next to your browser code. In CI, generate it again 
 - **TypeScript checks every call:** the route, the body, the values in the path and query, and how you use the answer.
 - **Answers are checked when they arrive.** If the server sends something that does not match the types, you get an error right away instead of a strange bug later.
 - **Errors are easy to handle.** A failed call throws an `ApiError` with the status code and the server's message. The status is `0` if the server could not be reached.
-- **Files work too.** For a route that uses [rattle-upload](https://github.com/jtrefry/rattle-upload), pass a `FormData`, such as `new FormData(form)`.
-- **WebSockets are typed too.** For a route that uses [rattle-websocket](https://github.com/jtrefry/rattle-websocket), `connect` opens the WebSocket and checks every message.
+- **Files work too.** For a route that uses [rattle-framework-upload](https://github.com/jtrefry/rattle-framework-upload), pass a `FormData`, such as `new FormData(form)`.
+- **WebSockets are typed too.** For a route that uses [rattle-framework-websocket](https://github.com/jtrefry/rattle-framework-websocket), `connect` opens the WebSocket and checks every message.
 
 Comments on your fields and routes are copied into the file. If you want a comment on a type to be copied, write it below the `#[derive]` line.
 
@@ -103,11 +103,11 @@ If you set up your app by hand, add this to `MODULE.bazel`, and add `@rattle_fra
 bazel_dep(name = "rattle_framework_typescript")
 local_path_override(
     module_name = "rattle_framework_typescript",
-    path = "../rattle-typescript",
+    path = "../rattle-framework-typescript",
 )
 ```
 
-Rattle does not have a package registry yet, so your app has to list the folder of every library it uses. Add entries for `rattle-base`, `rattle-http`, `rattle-json` and `rattle-axum` in the same way.
+Rattle does not have a package registry yet, so your app has to list the folder of every library it uses. Add entries for `rattle-framework-base`, `rattle-framework-http`, `rattle-framework-json` and `rattle-framework-axum` in the same way.
 
 ## See it in a real game
 
