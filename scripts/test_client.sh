@@ -15,6 +15,7 @@ export interface Routes {
   "PUT /me/username": { body: NewName; answer: Account };
   "GET /snakes/{id}": { path: { id: string }; body: undefined; answer: Account };
   "GET /dens/{den}": { path: { den: number }; query: { name: string; level?: number | undefined; with?: Array<string> | undefined }; body: undefined; answer: Account };
+  "PUT /snakes/{id}/photo": { path: { id: number }; body: FormData; answer: Account };
   "GET /snakes": { query: { after?: string | undefined; done?: boolean | undefined }; body: undefined; answer: Account };
 }
 export interface Say { type: "say"; text: string }
@@ -69,6 +70,12 @@ await api("GET /dens/{den}", undefined, {path: {den: 3}, query: {name: "a b&c", 
 assert.equal(seen?.path, "/dens/3?name=a+b%26c&with=x&with=y");
 await api("GET /snakes");
 assert.equal(seen?.path, "/snakes");
+const form = new FormData();
+form.append("photo", new Blob(["x"]), "a.png");
+await api("PUT /snakes/{id}/photo", form, {path: {id: 7}, headers: {"X-A": "b"}});
+assert.equal(seen?.path, "/snakes/7/photo");
+assert.equal(seen?.init.body, form);
+assert.deepEqual(seen?.init.headers, {"X-A": "b"});
 await api("GET /snakes", undefined, {query: {after: "", done: false}});
 assert.equal(seen?.path, "/snakes?after=&done=false");
 for (const extra of [{note: null}, {note: "x"}, {newer: 1}]) {
@@ -85,6 +92,8 @@ reply = () => { throw new TypeError("offline"); };
 await assert.rejects(api("GET /snakes"), (error) => error instanceof ApiError && error.status === 0);
 // @ts-expect-error A misspelled field does not compile.
 void (() => api("PUT /me/username", {user: "ada"}));
+// @ts-expect-error Nor does JSON for a route that takes files.
+void (() => api("PUT /snakes/{id}/photo", {photo: "x"}, {path: {id: 7}}));
 // @ts-expect-error Nor does a route that is not there.
 void (() => api("GET /nothing"));
 // @ts-expect-error Nor does a missing body.

@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="docs/brand/banner.jpg" width="100%" alt="rattle-typescript: Your routes, in the browser. Typed from end to end. The picture is of Glacierborn, a blue rattlesnake in an ice cave.">
+  <img src="docs/brand/banner.jpg" width="100%" alt="rattle-typescript: Call your server from TypeScript. The compiler checks every call. The picture is of Glacierborn, a blue rattlesnake in an ice cave.">
 </p>
 
 <h1 align="center">rattle-typescript</h1>
 
 <p align="center">
-  <b>A typed TypeScript client for the browser, made from the routes of your <a href="https://github.com/anthropics/rattle">Rattle</a> server.</b>
+  <b>Generates a TypeScript client from the routes of your <a href="https://github.com/anthropics/rattle">Rattle</a> server.</b>
 </p>
 
 <p align="center">
@@ -80,6 +80,7 @@ Save the output as `api.ts` next to your browser code. In CI, generate it again 
 - **TypeScript checks every call:** the route, the body, the values in the path and query, and how you use the answer.
 - **Answers are checked when they arrive.** If the server sends something that does not match the types, you get an error right away instead of a strange bug later.
 - **Errors are easy to handle.** A failed call throws an `ApiError` with the status code and the server's message. The status is `0` if the server could not be reached.
+- **Files work too.** For a route that uses [rattle-upload](https://github.com/jtrefry/rattle-upload), pass a `FormData`, such as `new FormData(form)`.
 - **WebSockets are typed too.** For a route that uses [rattle-websocket](https://github.com/jtrefry/rattle-websocket), `connect` opens the WebSocket and checks every message.
 
 Comments on your fields and routes are copied into the file. If you want a comment on a type to be copied, write it below the `#[derive]` line.
