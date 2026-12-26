@@ -21,10 +21,10 @@ const CLIENT: &str = include_str!("client.ts");
 /// const notes = await api("GET /lists/{list}/notes", undefined, {path: {list: 3}, query: {after: "b"}});
 /// ```
 ///
-/// A route that takes files, as with `rattle-upload`, is called with a
+/// A route that takes files, as with `rattle-framework-upload`, is called with a
 /// `FormData`, which can hold both files and text.
 ///
-/// A route that opens a WebSocket, as with `rattle-websocket`, gets `connect`,
+/// A route that opens a WebSocket, as with `rattle-framework-websocket`, gets `connect`,
 /// whose messages are typed and checked the same way.
 ///
 /// The compiler checks the route, the body, and the use of the answer. The
@@ -32,7 +32,7 @@ const CLIENT: &str = include_str!("client.ts");
 /// value of the wrong shape never gets into the app. Write it to a file from
 /// the app, commit the file, and compare the two in CI.
 pub fn typescript(service: &Api) -> String {
-    let mut out = String::from("// Made by rattle-typescript from the server's routes and types. Do not edit.\n");
+    let mut out = String::from("// Made by rattle-framework-typescript from the server's routes and types. Do not edit.\n");
     let types = service.types().to_map();
     for (name, schema) in &types {
         out.push('\n');
@@ -262,7 +262,7 @@ mod tests {
         heard(Heard),
     }
 
-    /// Says of a route what `WebSocketUpgrade` of `rattle-websocket` does.
+    /// Says of a route what `WebSocketUpgrade` of `rattle-framework-websocket` does.
     struct Socket<Takes, Sends>(PhantomData<fn(Takes) -> Sends>);
 
     impl<S, Takes: Schema, Sends: Schema> FromRequest<S> for Socket<Takes, Sends> {
@@ -276,7 +276,7 @@ mod tests {
         }
     }
 
-    /// Says of a route what `Upload` of `rattle-upload` does.
+    /// Says of a route what `Upload` of `rattle-framework-upload` does.
     struct Files;
 
     impl<S> FromRequest<S> for Files {
