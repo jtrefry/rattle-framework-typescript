@@ -81,7 +81,7 @@ Save the output as `api.ts` next to your browser code. In CI, generate it again 
 - **Answers are checked when they arrive.** If the server sends something that does not match the types, you get an error right away instead of a strange bug later.
 - **Errors are easy to handle.** A failed call throws an `ApiError` with the status code and the server's message. The status is `0` if the server could not be reached.
 - **Files work too.** For a route that uses [rattle-framework-upload](https://github.com/jtrefry/rattle-framework-upload), pass a `FormData`, such as `new FormData(form)`.
-- **WebSockets are typed too.** For a route that uses [rattle-framework-websocket](https://github.com/jtrefry/rattle-framework-websocket), `connect` opens the WebSocket and checks every message.
+- **WebSockets are typed too.** For a route that uses [rattle-framework-websocket](https://github.com/jtrefry/rattle-framework-websocket), `connect` opens the WebSocket and checks every message. Values for the path go last, as in `connect("/rooms/{room}", hear, {path: {room: 3}})`.
 
 Comments on your fields and routes are copied into the file. If you want a comment on a type to be copied, write it below the `#[derive]` line.
 

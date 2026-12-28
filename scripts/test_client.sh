@@ -21,8 +21,11 @@ export interface Routes {
 export interface Say { type: "say"; text: string }
 export type ToBrowser = Heard | { type: "bye" };
 export interface Heard { type: "heard"; at: [number, number]; votes: Record<string, number> }
-export interface Sockets { "/live": { takes: Say; sends: ToBrowser } }
-const sends: Record<keyof Sockets, Shape> = {"/live": {anyOf: [{$ref: "Heard"}, {type: "object", properties: {type: {type: "string", enum: ["bye"]}}, required: ["type"]}]}};
+export interface Sockets {
+  "/live": { takes: Say; sends: ToBrowser };
+  "/rooms/{room}": { path: { room: string }; query: { after?: number | undefined }; takes: Say; sends: ToBrowser };
+}
+const sends: Record<keyof Sockets, Shape> = {"/rooms/{room}": {$ref: "Heard"}, "/live": {anyOf: [{$ref: "Heard"}, {type: "object", properties: {type: {type: "string", enum: ["bye"]}}, required: ["type"]}]}};
 const types: Record<string, Shape> = {
   Heard: {type: "object", properties: {type: {type: "string", enum: ["heard"]}, at: {type: "array", prefixItems: [{type: "number"}, {type: "number"}]},
     votes: {type: "object", additionalProperties: {type: "integer"}}}, required: ["type", "at", "votes"]},
@@ -126,6 +129,18 @@ tell('{"type":"heard","at":[1,2.5],"votes":{"a":1}}');
 tell('{"type":"bye"}');
 for (const wrong of ['{"type":"heard","at":[1],"votes":{}}', '{"type":"heard","at":[1,2],"votes":{"a":"1"}}', '{"type":"new"}', "not json", "null"]) tell(wrong);
 assert.deepEqual(heard.map((message) => message.type), ["heard", "bye"]);
+const rooms: ToBrowser[] = [];
+connect("/rooms/{room}", (message) => rooms.push(message), {path: {room: "a/b"}});
+assert.equal(FakeSocket.last.url, "wss://a.test/rooms/a%2Fb");
+tell('{"type":"heard","at":[1,2.5],"votes":{}}');
+tell('{"type":"bye"}');
+assert.deepEqual(rooms.map((message) => message.type), ["heard"]);
+connect("/rooms/{room}", () => {}, {path: {room: "3"}, query: {after: 7}});
+assert.equal(FakeSocket.last.url, "wss://a.test/rooms/3?after=7");
+// @ts-expect-error A WebSocket whose path needs a value does not open without it.
+void (() => connect("/rooms/{room}", () => {}));
+// @ts-expect-error Nor with another one.
+void (() => connect("/rooms/{room}", () => {}, {path: {den: "3"}}));
 // @ts-expect-error A message of the wrong shape does not compile.
 void (() => live.send({type: "say", txt: "hi"}));
 console.log("client: all checks passed");
