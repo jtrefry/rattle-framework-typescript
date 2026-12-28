@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="#the-design">The design</a> · <a href="#an-example">Example</a> · <a href="#what-is-included">What is included</a> · <a href="#add-it-to-your-app">Add it to your app</a> · <a href="https://github.com/jtrefry/rattle-framework">All libraries</a>
+  <a href="#the-design">The design</a> · <a href="#an-example">Example</a> · <a href="#what-is-included">What is included</a> · <a href="#how-do-i-add-this-library-to-my-app">How do I add this library to my app?</a> · <a href="https://github.com/jtrefry/rattle-framework">All libraries</a>
 </p>
 
 ## The design
@@ -87,7 +87,7 @@ Comments on your fields and routes are copied into the file. If you want a comme
 
 The file does not need any other packages, and it compiles with TypeScript's strictest settings.
 
-## Add it to your app
+## How do I add this library to my app?
 
 If you created your app with [rattle-framework](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md), use the script. It adds this library, and any other libraries that this one needs. Run this in the app's folder:
 
