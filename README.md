@@ -89,15 +89,13 @@ The file does not need any other packages, and it compiles with TypeScript's str
 
 ## Add it to your app
 
-If you created your app with [rattle-framework](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md), run this in the app's folder:
+If you created your app with [rattle-framework](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md), use the script. It adds this library, and any other libraries that this one needs. Run this in the app's folder:
 
 ```sh
 python3 libs/rattle-framework/scripts/app.py add typescript
 ```
 
-It also adds any other libraries that this one needs.
-
-If you set up your app by hand, add this to `MODULE.bazel`, and add `@rattle_framework_typescript//:typescript` to the `deps` in `BUILD.bazel`:
+If you set up your app by hand, clone this library next to the app and point Bazel at that folder. This library's module is `rattle_framework_typescript`. Add this to `MODULE.bazel`, and add `@rattle_framework_typescript//:typescript` to the `deps` in `BUILD.bazel`:
 
 ```
 bazel_dep(name = "rattle_framework_typescript")
@@ -107,7 +105,9 @@ local_path_override(
 )
 ```
 
-For the shared registry and clone instructions, see [docs/start.md](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md). Add entries for `rattle-framework-base`, `rattle-framework-http`, `rattle-framework-json` and `rattle-framework-axum` in the same way.
+This library also needs `rattle-framework-base`, `rattle-framework-http`, `rattle-framework-json` and `rattle-framework-axum`. Give each of those libraries the same kind of `bazel_dep` and `local_path_override` in `MODULE.bazel`.
+
+[Start an app](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md) has the shared instructions for cloning a library and for the unofficial community registry.
 
 ## See it in a real game
 
