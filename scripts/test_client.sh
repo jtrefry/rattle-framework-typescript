@@ -21,8 +21,11 @@ export interface Routes {
 export interface Say { type: "say"; text: string }
 export type ToBrowser = Heard | { type: "bye" };
 export interface Heard { type: "heard"; at: [number, number]; votes: Record<string, number> }
-export interface Sockets { "/live": { takes: Say; sends: ToBrowser } }
-const sends: Record<keyof Sockets, Shape> = {"/live": {anyOf: [{$ref: "Heard"}, {type: "object", properties: {type: {type: "string", enum: ["bye"]}}, required: ["type"]}]}};
+export interface Sockets {
+  "/live": { takes: Say; sends: ToBrowser };
+  "/rooms/{room}": { path: { room: string }; query: { after?: number | undefined }; takes: Say; sends: ToBrowser };
+}
+const sends: Record<keyof Sockets, Shape> = {"/rooms/{room}": {$ref: "Heard"}, "/live": {anyOf: [{$ref: "Heard"}, {type: "object", properties: {type: {type: "string", enum: ["bye"]}}, required: ["type"]}]}};
 const types: Record<string, Shape> = {
   Heard: {type: "object", properties: {type: {type: "string", enum: ["heard"]}, at: {type: "array", prefixItems: [{type: "number"}, {type: "number"}]},
     votes: {type: "object", additionalProperties: {type: "integer"}}}, required: ["type", "at", "votes"]},
@@ -34,6 +37,21 @@ const answers: Partial<Record<keyof Routes, Shape>> = {
 };
 TS
 cat "$root/src/client.ts" >>"$work/api.ts"
+# Apps that have nothing of some kind. Their clients have to compile too.
+small() {
+  cat >"$work/$1.ts" <<TS
+export interface Routes {$2}
+export interface Sockets {$3}
+const types: Record<string, Shape> = {};
+const answers: Partial<Record<keyof Routes, Shape>> = {};
+const sends: Record<keyof Sockets, Shape> = {$4};
+TS
+  cat "$root/src/client.ts" >>"$work/$1.ts"
+}
+small no_routes '' '' ''
+small no_body '"GET /count": { body: undefined; answer: number }' '' ''
+small plain_body '"PUT /count": { body: number; answer: undefined }' '' ''
+small only_socket '' '"/live": { takes: string; sends: string }' '"/live": {type: "string"}'
 notes=
 if [ $# -gt 0 ]; then
   cp "$1" "$work/notes.ts"
@@ -54,6 +72,10 @@ cat >"$work/test.ts" <<'TS'
 import assert from "node:assert/strict";
 import {api, ApiError, connect} from "./api.ts";
 import type {ToBrowser} from "./api.ts";
+import {api as read} from "./no_body.ts";
+import {api as write} from "./plain_body.ts";
+import {connect as listen} from "./only_socket.ts";
+import * as nothing from "./no_routes.ts";
 const good = {username: "ada", ids: [1], level: "Hard"};
 let seen: {path: string; init: RequestInit} | undefined;
 let reply: () => Response = () => Response.json(good);
@@ -90,6 +112,15 @@ reply = () => Response.json({error: "taken"}, {status: 409});
 await assert.rejects(api("PUT /me/username", {username: "x"}), (error) => error instanceof ApiError && error.status === 409 && error.message === "taken");
 reply = () => { throw new TypeError("offline"); };
 await assert.rejects(api("GET /snakes"), (error) => error instanceof ApiError && error.status === 0);
+reply = () => Response.json(3);
+assert.equal(await read("GET /count"), 3);
+assert.equal(seen?.init.body, undefined);
+await write("PUT /count", 0);
+assert.equal(seen?.init.body, "0");
+// @ts-expect-error An app without routes has none to call.
+void (() => nothing.api("GET /count"));
+// @ts-expect-error Nor has an app without WebSockets one to open.
+void (() => nothing.connect("/live", () => {}));
 // @ts-expect-error A misspelled field does not compile.
 void (() => api("PUT /me/username", {user: "ada"}));
 // @ts-expect-error Nor does JSON for a route that takes files.
@@ -126,8 +157,25 @@ tell('{"type":"heard","at":[1,2.5],"votes":{"a":1}}');
 tell('{"type":"bye"}');
 for (const wrong of ['{"type":"heard","at":[1],"votes":{}}', '{"type":"heard","at":[1,2],"votes":{"a":"1"}}', '{"type":"new"}', "not json", "null"]) tell(wrong);
 assert.deepEqual(heard.map((message) => message.type), ["heard", "bye"]);
+const rooms: ToBrowser[] = [];
+connect("/rooms/{room}", (message) => rooms.push(message), {path: {room: "a/b"}});
+assert.equal(FakeSocket.last.url, "wss://a.test/rooms/a%2Fb");
+tell('{"type":"heard","at":[1,2.5],"votes":{}}');
+tell('{"type":"bye"}');
+assert.deepEqual(rooms.map((message) => message.type), ["heard"]);
+connect("/rooms/{room}", () => {}, {path: {room: "3"}, query: {after: 7}});
+assert.equal(FakeSocket.last.url, "wss://a.test/rooms/3?after=7");
+// @ts-expect-error A WebSocket whose path needs a value does not open without it.
+void (() => connect("/rooms/{room}", () => {}));
+// @ts-expect-error Nor with another one.
+void (() => connect("/rooms/{room}", () => {}, {path: {den: "3"}}));
 // @ts-expect-error A message of the wrong shape does not compile.
 void (() => live.send({type: "say", txt: "hi"}));
+const words: string[] = [];
+listen("/live", (word) => words.push(word));
+tell('"hi"');
+tell("3");
+assert.deepEqual(words, ["hi"]);
 console.log("client: all checks passed");
 TS
 cd "$work"

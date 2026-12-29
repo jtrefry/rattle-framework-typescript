@@ -25,7 +25,12 @@ const CLIENT: &str = include_str!("client.ts");
 /// `FormData`, which can hold both files and text.
 ///
 /// A route that opens a WebSocket, as with `rattle-framework-websocket`, gets `connect`,
-/// whose messages are typed and checked the same way.
+/// whose messages are typed and checked the same way. Values for its path and
+/// query go last here too:
+///
+/// ```ts
+/// const room = connect("/rooms/{room}", hear, {path: {room: 3}});
+/// ```
 ///
 /// The compiler checks the route, the body, and the use of the answer. The
 /// browser checks each answer against the same types when it arrives, so a
@@ -81,7 +86,7 @@ pub fn typescript(service: &Api) -> String {
             out.push_str(&format!("  /** {} */\n", plain(&operation.summary)));
         }
         let (takes, sends) = (type_of(takes), type_of(sends));
-        out.push_str(&format!("  \"{}\": {{ takes: {takes}; sends: {sends} }};\n", operation.path));
+        out.push_str(&format!("  \"{}\": {{ {}takes: {takes}; sends: {sends} }};\n", operation.path, address(operation)));
     }
     out.push_str("}\n\nconst types: Record<string, Shape> = {\n");
     for (name, schema) in &types {
@@ -297,6 +302,10 @@ mod tests {
         "done"
     }
 
+    fn room(Path(room): Path<u32>, _socket: Socket<ToServer, ToBrowser>) -> String {
+        room.to_string()
+    }
+
     fn live(_socket: Socket<ToServer, ToBrowser>) -> &'static str {
         "live"
     }
@@ -327,7 +336,53 @@ mod tests {
         POST "/files" public => attach,
         /// The room
         GET "/live" public => live,
+        GET "/rooms/{room}" public => room,
     } }
+
+    struct Plain;
+
+    routes! { Plain {
+        GET "/" public => page,
+    } }
+
+    #[test]
+    fn an_app_without_json_has_an_empty_list_of_routes() {
+        let text = typescript(&axum::api::<Plain>());
+        for part in [
+            "export interface Routes {\n}\n",
+            "export interface Sockets {\n}\n",
+            "const types: Record<string, Shape> = {\n};\n",
+            "const answers: Partial<Record<keyof Routes, Shape>> = {\n};\n",
+            "const sends: Record<keyof Sockets, Shape> = {\n};\n",
+        ] {
+            assert!(text.contains(part), "{part} is not in {text}");
+        }
+    }
+
+    #[test]
+    fn every_kind_of_schema_has_its_type() {
+        for (schema, expected) in [
+            (r##"{"$ref":"#/components/schemas/Note"}"##, "Note"),
+            (r#"{"type":"string","enum":["Easy","Hard"]}"#, r#""Easy" | "Hard""#),
+            (r#"{"type":"boolean"}"#, "boolean"),
+            (r#"{"anyOf":[{"type":"integer"},{"type":"null"}]}"#, "number | null"),
+            (r#"{"type":"array","items":{"type":"array","items":{"type":"number"}}}"#, "Array<Array<number>>"),
+            (r#"{"type":"array"}"#, "Array<unknown>"),
+            (r#"{"type":"array","prefixItems":[{"type":"string"},{"type":"integer"}]}"#, "[string, number]"),
+            (r#"{"type":"object","additionalProperties":{"type":"boolean"}}"#, "Record<string, boolean>"),
+            (r#"{"type":"object","properties":{"a":{"type":"string"},"b":{"type":"null"}},"required":["a"]}"#, "{ a: string; b?: null }"),
+            (r#"{"type":"object"}"#, "unknown"),
+            ("{}", "unknown"),
+        ] {
+            assert_eq!(type_of(&json::from_str(schema).unwrap()), expected, "{schema}");
+        }
+    }
+
+    #[test]
+    fn the_checker_gets_no_descriptions_but_a_field_may_have_that_name() {
+        let schema = r#"{"type":"object","description":"A note.","properties":{"description":{"type":"string","description":"Text."}},"additionalProperties":false}"#;
+        assert_eq!(shape(&json::from_str(schema).unwrap()), r#"{"type":"object","properties":{"description":{"type":"string"}}}"#);
+    }
 
     #[test]
     fn a_socket_has_typed_messages() {
@@ -338,6 +393,7 @@ mod tests {
             "  at: [number, number];\n  votes: Record<string, number>;\n",
             "  /** The room */\n  \"/live\": { takes: ToServer; sends: ToBrowser };\n",
             "  \"/live\": {\"$ref\":\"ToBrowser\"},",
+            "  \"/rooms/{room}\": { path: { room: number }; takes: ToServer; sends: ToBrowser };\n",
             r#""votes":{"type":"object","additionalProperties":{"type":"integer"}}"#,
         ] {
             assert!(text.contains(part), "{part} is not in {text}");
