@@ -7,5 +7,6 @@
 - `src/client.ts` is the part that is the same for every app. Test it with `scripts/test_client.sh`, which needs Node.
 - Nothing from a route or a comment may break out of the TypeScript it is written into. Every new thing that is printed needs a test that tries.
 - **Whatever takes a route also takes the values of its path and its query,** and its types ask for them. That goes for `connect` as well as for calls. Test it with a route that has both.
+- **The client has to compile for every app,** also for one without routes, without a body to send, or without WebSockets. `scripts/test_client.sh` has an app of each kind.
 - `README.md` shows `examples/notes.rt`. CI fails if they differ.
 - A change is done when `bazel test //...` passes on Linux.

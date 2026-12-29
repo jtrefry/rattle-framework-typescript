@@ -118,16 +118,20 @@ function address(pattern: string, path: Record<string, unknown> = {}, query: Rec
  * own message.
  */
 export async function api<R extends keyof Routes>(route: R, ...[body, given]: Rest<R>): Promise<Routes[R]["answer"]> {
-  const [method = "GET", pattern = "/"] = route.split(" ");
+  // An app may have no routes, or none with a body. The types of these two
+  // then allow nothing, so the code below must not depend on them.
+  const name: string = route;
+  const sent: unknown = body;
+  const [method = "GET", pattern = "/"] = name.split(" ");
   const options: { path?: Record<string, unknown>; query?: Record<string, unknown>; headers?: Record<string, string>; signal?: AbortSignal } = given ?? {};
   const path = address(pattern, options.path, options.query);
   const init: RequestInit = { method, headers: { ...options.headers } };
-  if (body instanceof FormData) {
+  if (sent instanceof FormData) {
     // The browser adds the Content-Type, with the boundary that it chose.
-    init.body = body;
-  } else if (body !== undefined) {
+    init.body = sent;
+  } else if (sent !== undefined) {
     init.headers = { ...options.headers, "Content-Type": "application/json" };
-    init.body = JSON.stringify(body);
+    init.body = JSON.stringify(sent);
   }
   if (options.signal) init.signal = options.signal;
   let response: Response;
