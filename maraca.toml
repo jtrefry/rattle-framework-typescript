@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: MIT
+
+[package]
+name = "rattle_framework_typescript"
+crate_name = "typescript"
+version = "0.4.0"
+edition = "2026"
+kind = "lib"
+description = "Generates a TypeScript client from the routes of your Rattle server."
+license = "MIT"
+repository = "https://github.com/jtrefry/rattle-framework-typescript"
+keywords = ["framework", "verified", "typescript", "client"]
+const_eval = true
+unproved_tests = ["typescript-tests"]
+
+[toolchain]
+rattle = "0.1.0"
+require_proved = true
+
+[dependencies]
+rattle_framework_axum_core = "0.1.0"
