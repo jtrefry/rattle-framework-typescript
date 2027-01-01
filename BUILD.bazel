@@ -10,6 +10,7 @@ rattle_library(
     ],
     # A test that fails has to panic. The library itself may not.
     unproved_tests = [
+        "comment-tests",
         "typescript-tests",
     ],
     deps = [
@@ -31,12 +32,32 @@ rattle_test(
 rattle_binary(
     name = "notes",
     const_eval = True,
+    # What an app has: the files in proofs/ and specs/ are about this library.
+    proofs = ["//examples/common:proofs/Lib.antt"],
     root = "examples/notes.rt",
+    specs = [],
     srcs = ["examples/notes.rt"],
     deps = [
         ":typescript",
         "@rattle//library/std",
         "@rattle_framework_axum//:axum",
         "@rattle_framework_json//:json",
+    ],
+)
+
+# How long it takes: bazel run -c opt //:bench
+# `maraca bench` cannot build it, since our `axum` repo has the core in a folder.
+rattle_binary(
+    name = "bench",
+    const_eval = True,
+    # What an app has: the files in proofs/ and specs/ are about this library.
+    proofs = ["//examples/common:proofs/Lib.antt"],
+    root = "benches/bench.rt",
+    specs = [],
+    srcs = ["benches/bench.rt"],
+    deps = [
+        ":typescript",
+        "@rattle//library/std",
+        "@rattle_framework_axum//:axum",
     ],
 )

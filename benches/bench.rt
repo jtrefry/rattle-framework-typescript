@@ -1,0 +1,66 @@
+// SPDX-License-Identifier: MIT
+
+//! How long the main functions take. `maraca bench` builds and runs this
+//! program, and reads the lines that it prints:
+//! `BENCH <function> <nanoseconds for one call> <MB per second>`.
+
+#![dialect(Rust)]
+
+use std::hint::black_box;
+use std::time::Instant;
+
+use axum::json::{FromJson, Schema, ToJson};
+use axum::{routes, Json, Path};
+use typescript::typescript;
+
+const ROUNDS: u32 = 7;
+
+/// The fastest of some rounds, since everything else on the computer can only
+/// make a round slower.
+fn measure(name: &str, calls: u32, bytes: usize, work: impl Fn()) {
+    let mut best = f64::MAX;
+    for _ in 0..ROUNDS {
+        let start = Instant::now();
+        for _ in 0..calls {
+            work();
+        }
+        let each = start.elapsed().as_nanos() as f64 / calls as f64;
+        if each < best {
+            best = each;
+        }
+    }
+    println!("BENCH {name} {best:.1} {:.1}", bytes as f64 * 1000.0 / best);
+}
+
+#[derive(FromJson, ToJson, Schema)]
+struct Note {
+    /// What to remember.
+    text: String,
+    done: bool,
+    tags: Vec<String>,
+}
+
+fn show(Path(id): Path<u32>) -> Json<Note> {
+    Json(Note { text: id.to_string(), done: false, tags: Vec::new() })
+}
+
+fn save(Path(_id): Path<u32>, Json(note): Json<Note>) -> Json<Note> {
+    Json(note)
+}
+
+struct App;
+
+routes! { App {
+    /// Read a note
+    GET "/api/notes/{id}" public => show,
+    /// Save a note
+    PUT "/api/notes/{id}" public => save,
+} }
+
+fn main() {
+    let service = axum::api::<App>();
+    let size = typescript(&service).len();
+    measure("typescript", 200, size, || {
+        black_box(typescript(black_box(&service)));
+    });
+}

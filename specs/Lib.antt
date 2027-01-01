@@ -1,0 +1,18 @@
+-- SPDX-License-Identifier: MIT
+
+from Prim.Native.Nat use ℕ
+from native.Bool use eqb
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.List use List, [], ◌∷◌
+
+-- Whether a comment would end in this text, at a `*` (42) with a `/` (47)
+-- right after it. `star` says whether the character before the text is a `*`.
+abbrev pub ends_comment : (star : Bool) → List ℕ → Bool
+ends_comment _ [] = false
+ends_comment star (byte ∷ rest) = cond (star && eqb byte 47) true (ends_comment (eqb byte 42) rest)
+
+-- The same text, with a space (32) in each place where a comment would end.
+abbrev pub plain : (star : Bool) → List ℕ → List ℕ
+plain _ [] = []
+plain star (byte ∷ rest) =
+    cond (star && eqb byte 47) (32 ∷ byte ∷ plain false rest) (byte ∷ plain (eqb byte 42) rest)
