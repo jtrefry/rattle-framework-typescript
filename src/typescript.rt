@@ -5,6 +5,8 @@
 use axum_core::json::{self, Value};
 use axum_core::{Api, Operation};
 
+use crate::comment::plain;
+
 /// The part of the client that does not depend on the routes.
 const CLIENT: &str = include_str!("client.ts");
 
@@ -134,11 +136,6 @@ fn is_required(schema: &Value, field: &str) -> bool {
         Some(Value::Array(names)) => names.iter().any(|name| name.as_str() == Some(field)),
         _ => false,
     }
-}
-
-/// Text that cannot end the comment it is in.
-fn plain(text: &str) -> String {
-    text.replace("*/", "* /")
 }
 
 fn comment(out: &mut String, indent: &str, schema: &Value) {

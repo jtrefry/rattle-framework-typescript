@@ -10,6 +10,7 @@
 #![dialect(Rust)]
 #![never_panics]
 
+mod comment;
 mod typescript;
 
 pub use typescript::typescript;

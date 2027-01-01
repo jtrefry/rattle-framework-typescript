@@ -1,0 +1,39 @@
+// SPDX-License-Identifier: MIT
+
+//! Text inside a comment of TypeScript.
+
+/// `text` for a comment. It gets a space into each `*/`, which would end the
+/// comment, so that what follows cannot run as code. Nothing else changes.
+pub fn plain(text: &str) -> String
+    ensures { (result ≡ specs.plain false text.now) × (specs.ends_comment false result ≡ false) }
+{
+    let mut out = String::new();
+    let mut star = false;
+    for c in text.chars() {
+        if star && c == '/' {
+            out.push(' ');
+        }
+        out.push(c);
+        star = c == '*';
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn nothing_ends_the_comment() {
+        for (text, shown) in [
+            ("", ""),
+            ("a note", "a note"),
+            ("*/", "* /"),
+            ("**/ */ /* / *", "** / * / /* / *"),
+            ("**//", "** //"),
+            ("\u{e4}*/\u{20ac}", "\u{e4}* /\u{20ac}"),
+        ] {
+            assert_eq!(plain(text), shown);
+        }
+    }
+}

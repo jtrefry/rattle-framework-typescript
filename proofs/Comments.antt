@@ -1,0 +1,33 @@
+-- SPDX-License-Identifier: MIT
+
+-- `plain` puts a space into each `*/`, and then no comment ends in the text.
+from RattleGenerated.Prelude use ThisTarget
+mod Comments {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ℕ
+from Rattle.core.specs.Lemmas.Auto use with_elements
+from Rattle.core.specs.Text.Utf8 use encode
+from Rattle.typescript.specs use ends_comment, plain
+use Rattle.typescript.crate.needs {𝓁} as needs
+from native.Bool use eqb
+from std.Bool use Bool, false, true
+from std.List use List, [], append-nil, append_assoc, ◌++◌, ◌∷◌
+from std.Logic use inl, inr
+from std.Path use refl, ◌≡◌
+
+never_ends : (star : Bool) (text : List ℕ) → ends_comment star (plain star text) ≡ false
+never_ends star [] = refl
+never_ends star (byte ∷ rest) = grind (never_ends false rest, never_ends (eqb byte 42) rest)
+
+-- One character: every byte of one that is not ASCII is 128 or more.
+step : (star : Bool) (c : ℕ) (rest : List ℕ)
+    → ((star ≡ true) → (c ≡ 47) → plain star (encode c ++ rest) ≡ 32 ∷ (encode c ++ plain false rest))
+      × (((star ≡ true) → (c ≡ 47) → ⊥) → plain star (encode c ++ rest) ≡ encode c ++ plain (eqb c 42) rest)
+step star c rest = grind
+
+pub comment-plain-loop-c-preserved : needs.comment-plain-loop-c-preserved-goal
+comment-plain-loop-c-preserved k =
+    grind (with_elements, append_assoc, step k.loop-c.star k.in-Some.field-0 k.borrow-next.new, k.in-Some.is)
+
+pub comment-plain-returns : needs.comment-plain-returns-goal
+comment-plain-returns k =
+    grind (with_elements, append-nil k.loop-c.out, never_ends false k.args.text.now, k.in-None.is)
